@@ -1,0 +1,113 @@
+{
+  "info": {
+    "_postman_id": "30c4a26a-d036-4a2d-b70e-1a9ff2600a8f",
+    "name": "STOCKERP API",
+    "description": "Smoke and workflow requests for the STOCKERP API. Login stores the short-lived access token; the refresh cookie is managed by Postman.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "categoryId", "value": "" },
+    { "key": "productId", "value": "" },
+    { "key": "warehouseId", "value": "" },
+    { "key": "supplierId", "value": "" },
+    { "key": "customerId", "value": "" },
+    { "key": "purchaseOrderId", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "invoiceId", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register company",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Test Admin\",\"companyName\":\"Example Company\",\"email\":\"admin@example.test\",\"password\":\"ChangeThisPassword123!\",\"confirmPassword\":\"ChangeThisPassword123!\",\"termsAccepted\":true}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Verify email",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"admin@example.test\",\"code\":\"123456\"}" },
+            "url": "{{baseUrl}}/auth/verify-email"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('accessToken', pm.response.json().accessToken);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"admin@example.test\",\"password\":\"ChangeThisPassword123!\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        { "name": "Current user", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" } },
+        { "name": "Refresh session", "request": { "method": "POST", "url": "{{baseUrl}}/auth/refresh" } },
+        { "name": "Logout", "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" } }
+      ]
+    },
+    {
+      "name": "Inventory",
+      "item": [
+        { "name": "List products", "request": { "method": "GET", "url": "{{baseUrl}}/inventory/products?page=1&pageSize=20" } },
+        { "name": "Create product", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Cable\",\"sku\":\"CAB-001\",\"categoryId\":\"{{categoryId}}\",\"purchase\":1.250,\"selling\":2.100,\"minimum\":5}" }, "url": "{{baseUrl}}/inventory/products" } },
+        { "name": "List stock", "request": { "method": "GET", "url": "{{baseUrl}}/inventory/stock" } },
+        { "name": "List movements", "request": { "method": "GET", "url": "{{baseUrl}}/inventory/movements" } },
+        { "name": "Stock adjustment", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"productId\":\"{{productId}}\",\"warehouseId\":\"{{warehouseId}}\",\"quantity\":2,\"reason\":\"Approved cycle count\",\"unitCost\":1.250}" }, "url": "{{baseUrl}}/inventory/adjustments" } },
+        { "name": "Inventory valuation", "request": { "method": "GET", "url": "{{baseUrl}}/reports/inventory" } }
+      ]
+    },
+    {
+      "name": "Purchasing",
+      "item": [
+        { "name": "List suppliers", "request": { "method": "GET", "url": "{{baseUrl}}/purchasing/suppliers" } },
+        { "name": "Create purchase order", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"supplierId\":\"{{supplierId}}\",\"warehouseId\":\"{{warehouseId}}\",\"lines\":[{\"productId\":\"{{productId}}\",\"quantity\":5,\"unitPrice\":1.250}]}" }, "url": "{{baseUrl}}/purchasing/orders" } },
+        { "name": "List purchase orders", "request": { "method": "GET", "url": "{{baseUrl}}/purchasing/orders" } },
+        { "name": "List receipts", "request": { "method": "GET", "url": "{{baseUrl}}/purchasing/receipts" } },
+        { "name": "Supplier payment history", "request": { "method": "GET", "url": "{{baseUrl}}/purchasing/payments" } }
+      ]
+    },
+    {
+      "name": "Sales",
+      "item": [
+        { "name": "List customers", "request": { "method": "GET", "url": "{{baseUrl}}/sales/customers" } },
+        { "name": "Create customer order", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"customerId\":\"{{customerId}}\",\"warehouseId\":\"{{warehouseId}}\",\"lines\":[{\"productId\":\"{{productId}}\",\"quantity\":2,\"unitPrice\":2.100}]}" }, "url": "{{baseUrl}}/sales/orders" } },
+        { "name": "List quotations", "request": { "method": "GET", "url": "{{baseUrl}}/sales/quotations" } },
+        { "name": "List deliveries", "request": { "method": "GET", "url": "{{baseUrl}}/sales/deliveries" } }
+      ]
+    },
+    {
+      "name": "Finance and reports",
+      "item": [
+        { "name": "List invoices", "request": { "method": "GET", "url": "{{baseUrl}}/finance/invoices" } },
+        { "name": "Customer payment history", "request": { "method": "GET", "url": "{{baseUrl}}/finance/customer-payments" } },
+        { "name": "Financial overview", "request": { "method": "GET", "url": "{{baseUrl}}/finance/overview" } },
+        { "name": "Dashboard", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard" } },
+        { "name": "Sales report", "request": { "method": "GET", "url": "{{baseUrl}}/reports/sales" } },
+        { "name": "Aging report", "request": { "method": "GET", "url": "{{baseUrl}}/reports/aging" } },
+        { "name": "Payment report", "request": { "method": "GET", "url": "{{baseUrl}}/reports/payments" } }
+      ]
+    },
+    {
+      "name": "Administration",
+      "item": [
+        { "name": "Company settings", "request": { "method": "GET", "url": "{{baseUrl}}/administration/company" } },
+        { "name": "Users", "request": { "method": "GET", "url": "{{baseUrl}}/administration/users" } },
+        { "name": "Roles", "request": { "method": "GET", "url": "{{baseUrl}}/administration/roles" } },
+        { "name": "Notifications", "request": { "method": "GET", "url": "{{baseUrl}}/administration/notifications" } }
+      ]
+    }
+  ]
+}
